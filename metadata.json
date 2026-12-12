@@ -1,0 +1,6 @@
+{
+  "name": "GasBH",
+  "description": "Mobile-first LPG gas cylinder ordering and delivery prototype for Sabah, Malaysia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

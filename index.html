@@ -1,0 +1,3395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>GasBH — Gas Cylinder Ordering &amp; Delivery for Sabah</title>
+    <meta name="description" content="Mobile-first LPG gas cylinder ordering and delivery prototype for Sabah, Malaysia." />
+    <meta property="og:title" content="GasBH — Gas Cylinder Ordering &amp; Delivery for Sabah" />
+    <meta property="og:description" content="Mobile-first LPG gas cylinder ordering and delivery prototype for Sabah, Malaysia." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --bg: #fff9e6;
+        --surface: #ffffff;
+        --surface-2: #fff3d1;
+        --surface-hover: #fff6dc;
+        --text: #4a2320;
+        --text-muted: #7a524e;
+        --border: rgba(74, 35, 32, 0.13);
+        --shadow: 0 2px 10px rgba(74, 35, 32, 0.06);
+        --yellow: #f5b800;
+        --yellow-hover: #e2a800;
+        --yellow-text: #4a2320;
+        --peach: #ffa982;
+        --peach-soft: rgba(255, 169, 130, 0.28);
+        --crimson: #b22a4e;
+        --crimson-soft: rgba(178, 42, 78, 0.1);
+        --brown: #4a2320;
+        --green-bg: #dcfce7;
+        --green-text: #166534;
+        --green-btn: #16a34a;
+        --green-btn-hover: #15803d;
+        --red-bg: #fee2e2;
+        --red-text: #991b1b;
+        --gauge-green: #15803d;
+        --gauge-amber: #b45309;
+        --gauge-red: #b91c1c;
+        --gauge-purple: #7e22ce;
+        --radius: 16px;
+        --radius-sm: 11px;
+        --font: 'Plus Jakarta Sans', 'Avenir Next', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+
+      html.dark {
+        --bg: #181110;
+        --surface: #241a18;
+        --surface-2: #312321;
+        --surface-hover: #2d201e;
+        --text: #fdf4df;
+        --text-muted: #cbb1ac;
+        --border: rgba(255, 226, 198, 0.14);
+        --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+        --yellow: #f5b800;
+        --yellow-hover: #ffca28;
+        --yellow-text: #4a2320;
+        --peach: #ffa982;
+        --peach-soft: rgba(255, 169, 130, 0.2);
+        --crimson: #e35d7d;
+        --crimson-soft: rgba(227, 93, 125, 0.18);
+        --brown: #4a2320;
+        --green-bg: rgba(34, 197, 94, 0.18);
+        --green-text: #86efac;
+        --green-btn: #22c55e;
+        --green-btn-hover: #16a34a;
+        --red-bg: rgba(239, 68, 68, 0.18);
+        --red-text: #fca5a5;
+        --gauge-green: #4ade80;
+        --gauge-amber: #fbbf24;
+        --gauge-red: #f87171;
+        --gauge-purple: #d8b4fe;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        transition: background-color 0.18s ease, color 0.18s ease;
+      }
+
+      button, input, select, textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+        padding: 0;
+        touch-action: manipulation;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--crimson);
+        outline-offset: 2px;
+      }
+
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Top Header */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 6px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 52px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand-logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        object-fit: cover;
+        display: block;
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-size: 1.2rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-name .bh {
+        color: var(--crimson);
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        white-space: nowrap;
+        position: relative;
+        transition: background-color 0.15s ease, transform 0.12s ease;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-2);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.98);
+      }
+
+      .dot-count {
+        background: var(--crimson);
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Role Switcher & Container */
+      .app-shell {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 12px 14px 92px;
+      }
+
+      .app-shell.no-bottom-nav {
+        padding-bottom: 36px;
+      }
+
+      .role-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 4px;
+        border-radius: 14px;
+        margin-bottom: 10px;
+      }
+
+      .role-tab {
+        min-height: 44px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .role-tab.active {
+        background: var(--yellow);
+        color: var(--yellow-text);
+      }
+
+      .demo-note {
+        font-size: 0.82rem;
+        line-height: 1.45;
+        color: var(--text-muted);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        margin-bottom: 14px;
+      }
+
+      /* Cards & Surfaces */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        box-shadow: var(--shadow);
+        margin-bottom: 14px;
+      }
+
+      .card-title {
+        margin: 0 0 10px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 18px 0 10px;
+        flex-wrap: wrap;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 1.08rem;
+        font-weight: 800;
+      }
+
+      .muted {
+        color: var(--text-muted);
+      }
+
+      .small {
+        font-size: 0.85rem;
+      }
+
+      /* Form Inputs */
+      .field {
+        margin-bottom: 12px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 0.86rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+
+      .input, .select, .textarea {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 0.96rem;
+      }
+
+      .textarea {
+        min-height: 82px;
+        resize: vertical;
+      }
+
+      .field-error {
+        color: var(--red-text);
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-top: 4px;
+      }
+
+      /* Buttons */
+      .btn {
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        font-weight: 700;
+        font-size: 0.94rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, transform 0.12s ease;
+        text-decoration: none;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--yellow);
+        color: var(--yellow-text);
+      }
+
+      .btn-primary:hover {
+        background: var(--yellow-hover);
+      }
+
+      .btn-secondary {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover {
+        background: var(--surface-hover);
+      }
+
+      .btn-green {
+        background: var(--green-btn);
+        color: #ffffff;
+      }
+
+      .btn-green:hover {
+        background: var(--green-btn-hover);
+      }
+
+      .btn-danger-outline {
+        background: transparent;
+        color: var(--crimson);
+        border: 1px solid var(--crimson);
+      }
+
+      .btn-danger-outline:hover {
+        background: var(--crimson-soft);
+      }
+
+      .btn-full {
+        width: 100%;
+      }
+
+      .btn-sm {
+        min-height: 44px;
+        padding: 8px 13px;
+        font-size: 0.88rem;
+      }
+
+      /* Badges & Tags */
+      .badge-verified {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--peach);
+        color: var(--brown);
+        font-size: 0.74rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 7px;
+        white-space: nowrap;
+      }
+
+      .tag-open {
+        display: inline-flex;
+        align-items: center;
+        background: var(--green-bg);
+        color: var(--green-text);
+        font-size: 0.75rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 7px;
+        white-space: nowrap;
+      }
+
+      .tag-closed {
+        display: inline-flex;
+        align-items: center;
+        background: var(--red-bg);
+        color: var(--red-text);
+        font-size: 0.75rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 7px;
+        white-space: nowrap;
+      }
+
+      /* Gas Gauge */
+      .gauge-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      @media (max-width: 480px) {
+        .gauge-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .gauge-result {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+
+      .gauge-headline {
+        margin: 0;
+        font-size: 1.18rem;
+        font-weight: 800;
+        line-height: 1.3;
+      }
+
+      .gauge-green { color: var(--gauge-green); }
+      .gauge-amber { color: var(--gauge-amber); }
+      .gauge-red { color: var(--gauge-red); }
+      .gauge-purple { color: var(--gauge-purple); }
+
+      .gauge-date {
+        margin: 4px 0 0;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      .gauge-warn {
+        margin: 8px 0 0;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--crimson);
+      }
+
+      .gauge-note {
+        margin: 6px 0 0;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      /* Dealer Grid & Cards */
+      .dealer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      @media (min-width: 720px) {
+        .dealer-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .dealer-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 15px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .dealer-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .dealer-name-btn {
+        text-align: left;
+        font-size: 1.06rem;
+        font-weight: 800;
+        color: var(--text);
+        text-decoration: underline;
+        text-decoration-color: rgba(178, 42, 78, 0.35);
+        text-underline-offset: 3px;
+        min-height: 32px;
+        line-height: 1.25;
+      }
+
+      .dealer-name-btn:hover {
+        color: var(--crimson);
+      }
+
+      .dealer-badges {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+
+      .dealer-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+        margin-top: 8px;
+      }
+
+      .dealer-meta strong {
+        color: var(--text);
+      }
+
+      .dealer-actions {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 8px;
+      }
+
+      /* Product Radio Cards */
+      .product-list {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .product-option {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        border: 1.5px solid var(--border);
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        text-align: left;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .product-option.selected {
+        border-color: var(--crimson);
+        background: var(--surface-2);
+      }
+
+      .product-price {
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .breakdown {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        margin-bottom: 14px;
+      }
+
+      .breakdown-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.92rem;
+        margin-bottom: 6px;
+      }
+
+      .breakdown-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1.05rem;
+        font-weight: 800;
+        padding-top: 8px;
+        margin-top: 6px;
+        border-top: 1px solid var(--border);
+      }
+
+      /* Order Cards & Progress Bar */
+      .order-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 15px;
+        box-shadow: var(--shadow);
+        margin-bottom: 12px;
+        position: relative;
+      }
+
+      .order-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .round-chat-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .round-chat-btn:hover {
+        background: var(--peach-soft);
+      }
+
+      .steps-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin: 12px 0;
+      }
+
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .step-line {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--border);
+      }
+
+      .step-item.done .step-line {
+        background: var(--yellow);
+      }
+
+      .step-item.delivered.done .step-line {
+        background: var(--green-btn);
+      }
+
+      .step-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        line-height: 1.2;
+      }
+
+      .step-item.done .step-label {
+        color: var(--text);
+      }
+
+      .info-row {
+        font-size: 0.88rem;
+        margin: 4px 0;
+      }
+
+      .order-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      /* Collapsible Receipt */
+      .receipt-box {
+        margin-top: 10px;
+        border-top: 1px solid var(--border);
+        padding-top: 8px;
+      }
+
+      .receipt-toggle {
+        min-height: 40px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        padding: 4px 0;
+      }
+
+      .receipt-body {
+        background: var(--surface-2);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        margin-top: 6px;
+        font-size: 0.82rem;
+      }
+
+      .receipt-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 3px 0;
+        border-bottom: 1px dashed var(--border);
+      }
+
+      .receipt-line:last-child {
+        border-bottom: none;
+      }
+
+      /* Bottom Navigation (Customer only) */
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .bottom-nav-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        height: 58px;
+      }
+
+      .nav-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        color: var(--text-muted);
+        font-size: 0.74rem;
+        font-weight: 700;
+        position: relative;
+      }
+
+      .nav-tab.active {
+        color: var(--crimson);
+      }
+
+      .nav-tab-icon-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .nav-badge {
+        position: absolute;
+        top: -5px;
+        right: -11px;
+        background: #dc2626;
+        color: #ffffff;
+        font-size: 0.68rem;
+        font-weight: 800;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Chat UI */
+      .chat-thread {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 220px;
+        max-height: 52vh;
+        overflow-y: auto;
+        padding: 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        margin-bottom: 10px;
+      }
+
+      .bubble-wrap {
+        display: flex;
+        flex-direction: column;
+        max-width: 82%;
+      }
+
+      .bubble-wrap.mine {
+        align-self: flex-end;
+        align-items: flex-end;
+      }
+
+      .bubble-wrap.theirs {
+        align-self: flex-start;
+        align-items: flex-start;
+      }
+
+      .bubble {
+        padding: 9px 13px;
+        border-radius: 14px;
+        font-size: 0.94rem;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+
+      .bubble-wrap.mine .bubble {
+        background: var(--yellow);
+        color: var(--yellow-text);
+        border-bottom-right-radius: 4px;
+      }
+
+      .bubble-wrap.theirs .bubble {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 4px;
+      }
+
+      .bubble-time {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 3px;
+      }
+
+      .chat-compose {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .chat-list-item {
+        width: 100%;
+        text-align: left;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 60px;
+      }
+
+      .chat-list-item:hover {
+        background: var(--surface-2);
+      }
+
+      /* Me Tab */
+      .profile-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 999px;
+        background: var(--peach);
+        color: var(--brown);
+        font-size: 1.4rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      @media (min-width: 640px) {
+        .stats-grid-4 {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .stat-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+      }
+
+      .stat-val {
+        font-size: 1.2rem;
+        font-weight: 800;
+      }
+
+      .stat-lbl {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      /* Dealer Sub-tabs */
+      .sub-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+
+      .sub-tabs.sub-tabs-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      @media (min-width: 560px) {
+        .sub-tabs.sub-tabs-4 {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .decline-box {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: var(--radius-sm);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+      }
+
+      .sub-tab {
+        min-height: 44px;
+        padding: 6px 8px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+
+      .sub-tab.active {
+        background: var(--crimson);
+        color: #ffffff;
+        border-color: var(--crimson);
+      }
+
+      .sub-tab-count {
+        background: var(--yellow);
+        color: var(--yellow-text);
+        font-size: 0.72rem;
+        font-weight: 800;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 5px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .sub-tab.active .sub-tab-count {
+        background: #ffffff;
+        color: var(--crimson);
+      }
+
+      /* Collapsible Box */
+      .collapse-btn {
+        width: 100%;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 800;
+        font-size: 0.96rem;
+      }
+
+      .shop-hours-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .shop-hours-row select {
+        width: 120px;
+        min-height: 40px;
+      }
+
+      /* Reviews */
+      .review-item {
+        padding: 10px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .review-item:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+
+      /* Modal Popup (Rating & Feedback) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(24, 15, 14, 0.58);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      }
+
+      .star-row {
+        display: flex;
+        gap: 8px;
+        margin: 12px 0;
+      }
+
+      .star-btn {
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        font-size: 1.35rem;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .star-btn.lit {
+        background: var(--yellow);
+        color: var(--yellow-text);
+        border-color: var(--yellow);
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        bottom: 72px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 70;
+        background: var(--brown);
+        color: #fff9e6;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        max-width: 90vw;
+        text-align: center;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .inline-confirm {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+
+      .driver-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 10px;
+      }
+
+      .driver-row .select {
+        flex: 1 1 170px;
+      }
+
+      .month-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+
+      .month-head .select {
+        width: auto;
+        min-width: 190px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#top" class="brand" id="brandHomeBtn" aria-label="GasBH Home">
+          <img
+            id="brandLogoImg"
+            class="brand-logo"
+            src="/assets/aistudio/image_b033f6fd.png"
+            alt="GasBH logo"
+            referrerpolicy="no-referrer"
+          />
+          <span class="brand-name">Gas<span class="bh">BH</span></span>
+        </a>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="topChatsBtn" aria-label="Open chats">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Chats</span>
+            <span class="dot-count hidden" id="topChatBadge">0</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle light or dark mode">
+            <span id="themeIcon" aria-hidden="true"></span>
+            <span id="themeLabel">Dark</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-shell" id="appShell">
+      <div class="role-tabs" role="tablist" aria-label="App mode">
+        <button type="button" class="role-tab active" id="roleCustomerBtn" role="tab" aria-selected="true">Customer</button>
+        <button type="button" class="role-tab" id="roleDealerBtn" role="tab" aria-selected="false">Dealer</button>
+      </div>
+
+      <div class="demo-note">
+        Demo mode on one device: orders, chats and reviews are saved locally in your browser. Switch between Customer and Dealer tabs above to test both roles. Dealer ratings, sold counts and starter reviews are sample data.
+      </div>
+
+      <div id="viewRoot"></div>
+    </main>
+
+    <nav class="bottom-nav" id="customerBottomNav" aria-label="Customer navigation">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-tab active" data-ctab="home" id="navHomeBtn">
+          <span class="nav-tab-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          </span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-tab" data-ctab="orders" id="navOrdersBtn">
+          <span class="nav-tab-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"></path><path d="M15 3v4a2 2 0 0 0 2 2h4"></path><path d="M8 13h8"></path><path d="M8 17h5"></path></svg>
+            <span class="nav-badge hidden" id="ordersNavBadge">0</span>
+          </span>
+          <span>Orders</span>
+        </button>
+        <button type="button" class="nav-tab" data-ctab="me" id="navMeBtn">
+          <span class="nav-tab-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </span>
+          <span>Me</span>
+        </button>
+      </div>
+    </nav>
+
+    <div id="modalRoot"></div>
+    <div id="toastEl" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        // Embedded logo fallback so the HTML file stays 100% self-contained offline too
+        var LOGO_FALLBACK_DATA_URI = 'data:image/png;base64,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';
+
+        var STORAGE_KEY = 'gasbh_demo_state_v1';
+        var THEME_KEY = 'gasbh_theme_v1';
+        var APP_FEE = 1.00;
+        var TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
+
+        var SABAH_AREAS = [
+          'All of Sabah',
+          'Kota Kinabalu',
+          'Penampang',
+          'Sepanggar',
+          'Tuaran',
+          'Papar',
+          'Beaufort',
+          'Keningau',
+          'Ranau',
+          'Kota Belud',
+          'Sandakan',
+          'Tawau',
+          'Lahad Datu',
+          'Semporna'
+        ];
+
+        var PRODUCTS = [
+          { id: 'refill-12', name: 'LPG Refill · Gas 12kg', price: 22.80 },
+          { id: 'refill-14', name: 'LPG Refill · Gas 14kg', price: 26.60 },
+          { id: 'new-12', name: 'New cylinder · Gas 12kg', price: 132.80 }
+        ];
+
+        var DRIVERS = [
+          { id: 'ali', name: 'Ali', phone: '013-811 2041' },
+          { id: 'jamal', name: 'Jamal', phone: '014-672 8890' },
+          { id: 'roslan', name: 'Roslan', phone: '019-554 3102' }
+        ];
+
+        var DECLINE_REASONS = [
+          'Out of stock',
+          'Outside our delivery area',
+          'No driver available',
+          'Shop closed today',
+          'Other'
+        ];
+
+        var BASE_DEALERS = [
+          {
+            id: 'ramijaya',
+            name: 'Ramijaya Enterprise',
+            area: 'Papar',
+            address: 'Lot 12, Jalan Spur, Pekan Papar, 89600 Papar, Sabah',
+            fee: 4.00,
+            verified: true,
+            baseRating: 4.8,
+            baseReviewCount: 5,
+            baseSold: 326,
+            sampleReviews: [
+              { author: 'Puan Salmah', rating: 5, text: 'Fast delivery to Kampung Laut, driver carried the cylinder straight into the kitchen.', date: 'Sample review' },
+              { author: 'Daniel L.', rating: 5, text: 'Always polite and reliable around Papar town.', date: 'Sample review' }
+            ]
+          },
+          {
+            id: 'sinkong',
+            name: 'Sin Kong',
+            area: 'Beaufort',
+            address: 'No. 8, Jalan Chung Street, 89800 Beaufort, Sabah',
+            fee: 3.00,
+            verified: true,
+            baseRating: 4.6,
+            baseReviewCount: 5,
+            baseSold: 184,
+            sampleReviews: [
+              { author: 'Farah H.', rating: 5, text: 'Good delivery fee and quick reply on messages.', date: 'Sample review' },
+              { author: 'Kelvin T.', rating: 4, text: 'Arrived within the hour, smooth cash on delivery.', date: 'Sample review' }
+            ]
+          },
+          {
+            id: 'interior',
+            name: 'Interior Home Gas',
+            area: 'Keningau',
+            address: 'Lot 4, Lorong Adika, Pekan Keningau, 89000 Keningau, Sabah',
+            fee: 4.60,
+            verified: true,
+            baseRating: 5.0,
+            baseReviewCount: 4,
+            baseSold: 57,
+            sampleReviews: [
+              { author: 'Jude M.', rating: 5, text: 'Best gas dealer in Keningau. Driver checked the valve seal too.', date: 'Sample review' },
+              { author: 'Nurul A.', rating: 5, text: 'Even when busy they update us clearly on delivery time.', date: 'Sample review' }
+            ]
+          },
+          {
+            id: 'sample-kk',
+            name: 'Sample Gas Kota Kinabalu',
+            area: 'Kota Kinabalu',
+            address: 'Ground Floor, Jalan Tun Razak, 88000 Kota Kinabalu, Sabah',
+            fee: 3.50,
+            verified: true,
+            baseRating: 4.9,
+            baseReviewCount: 5,
+            baseSold: 512,
+            sampleReviews: [
+              { author: 'Siti R.', rating: 5, text: 'Delivered to Luyang before dinner time. Very convenient.', date: 'Sample review' },
+              { author: 'Jason W.', rating: 5, text: 'Clean cylinder and friendly rider.', date: 'Sample review' }
+            ]
+          },
+          {
+            id: 'sample-penampang',
+            name: 'Sample Gas Penampang',
+            area: 'Penampang',
+            address: 'Lot 19, Donggongon Avenue, 89500 Penampang, Sabah',
+            fee: 3.00,
+            verified: true,
+            baseRating: 4.5,
+            baseReviewCount: 5,
+            baseSold: 240,
+            sampleReviews: [
+              { author: 'Aileen K.', rating: 5, text: 'Easy to order for my parents in Donggongon.', date: 'Sample review' },
+              { author: 'Rayner P.', rating: 4, text: 'Consistent service and clear pricing.', date: 'Sample review' }
+            ]
+          },
+          {
+            id: 'sample-sandakan',
+            name: 'Sample Gas Sandakan',
+            area: 'Sandakan',
+            address: 'Mile 4, Jalan Utara, 90000 Sandakan, Sabah',
+            fee: 4.00,
+            verified: false,
+            baseRating: 4.0,
+            baseReviewCount: 4,
+            baseSold: 31,
+            sampleReviews: [
+              { author: 'Hafiz Z.', rating: 4, text: 'Arrived safely at Taman Indah Jaya.', date: 'Sample review' },
+              { author: 'Mei Ling', rating: 4, text: 'Simple COD handover without fuss.', date: 'Sample review' }
+            ]
+          }
+        ];
+
+        function defaultState() {
+          return {
+            role: 'customer',
+            customerTab: 'home',
+            customerSubView: null, // null | 'dealer' | 'order' | 'chat' | 'mychats'
+            dealerTab: 'orders',   // 'orders' | 'received' | 'chats'
+            dealerSubView: null,   // null | 'chat'
+            selectedDealerId: null,
+            selectedProductId: 'refill-14',
+            selectedArea: 'All of Sabah',
+            activeChatDealerId: null,
+            chatSearch: '',
+            chatReturnTo: null,
+            pastOrdersOpen: false,
+            receivedMonthFilter: 'all',
+            shopHoursOpen: false,
+            clearConfirmVisible: false,
+            expandedReceipts: {},
+            dealerHours: {
+              ramijaya: 'auto',
+              sinkong: 'auto',
+              interior: 'auto',
+              'sample-kk': 'auto',
+              'sample-penampang': 'auto',
+              'sample-sandakan': 'auto'
+            },
+            gauge: {
+              people: 4,
+              lastRefill: '2weeks' // 'just' | '2weeks' | '1month' | '2months' | '3months'
+            },
+            profile: {
+              name: '',
+              phone: '',
+              address: '',
+              area: 'Kota Kinabalu'
+            },
+            orders: [],
+            chats: {}, // keyed by dealerId -> { dealerId, unreadByDealer, updatedAt, messages: [{id, sender, text, ts}] }
+            reviews: {}, // keyed by dealerId -> [{ id, author, rating, text, ts }]
+            ratingModalOrderId: null,
+            ratingModalStars: 5,
+            ratingModalFeedback: '',
+            decliningOrderId: null,
+            declineDraftReason: '',
+            declineDraftNote: '',
+            declineError: ''
+          };
+        }
+
+        function loadState() {
+          var def = defaultState();
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return def;
+            var parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return def;
+            return Object.assign(def, parsed, {
+              dealerHours: Object.assign(def.dealerHours, parsed.dealerHours || {}),
+              gauge: Object.assign(def.gauge, parsed.gauge || {}),
+              profile: Object.assign(def.profile, parsed.profile || {}),
+              expandedReceipts: parsed.expandedReceipts || {},
+              orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+              chats: parsed.chats && typeof parsed.chats === 'object' ? parsed.chats : {},
+              reviews: parsed.reviews && typeof parsed.reviews === 'object' ? parsed.reviews : {}
+            });
+          } catch (e) {
+            return def;
+          }
+        }
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {
+            // Ignore storage errors safely
+          }
+        }
+
+        function loadTheme() {
+          try {
+            return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+          } catch (e) {
+            return 'light';
+          }
+        }
+
+        function saveTheme(theme) {
+          try {
+            localStorage.setItem(THEME_KEY, theme);
+          } catch (e) {
+            // Ignore storage errors safely
+          }
+        }
+
+        var state = loadState();
+        var theme = loadTheme();
+        var toastTimer = null;
+
+        function applyTheme() {
+          var root = document.documentElement;
+          if (theme === 'dark') {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+          var iconEl = document.getElementById('themeIcon');
+          var labelEl = document.getElementById('themeLabel');
+          if (theme === 'dark') {
+            iconEl.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+            labelEl.textContent = 'Light';
+          } else {
+            iconEl.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+            labelEl.textContent = 'Dark';
+          }
+        }
+
+        function showToast(msg) {
+          var el = document.getElementById('toastEl');
+          el.textContent = msg;
+          el.classList.remove('hidden');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            el.classList.add('hidden');
+          }, 2600);
+        }
+
+        function escapeHtml(str) {
+          return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function formatRM(n) {
+          return 'RM' + Number(n || 0).toFixed(2);
+        }
+
+        function formatDateTime(ts) {
+          if (!ts) return '—';
+          var d = new Date(ts);
+          return d.toLocaleString('en-MY', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        }
+
+        function formatTimeShort(ts) {
+          if (!ts) return '';
+          var d = new Date(ts);
+          return d.toLocaleTimeString('en-MY', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        }
+
+        function formatDateShort(d) {
+          return d.toLocaleDateString('en-MY', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          });
+        }
+
+        function getMonthKey(ts) {
+          var d = new Date(ts);
+          var y = d.getFullYear();
+          var m = String(d.getMonth() + 1).padStart(2, '0');
+          return y + '-' + m;
+        }
+
+        function getMonthLabel(monthKey) {
+          var parts = monthKey.split('-');
+          var d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+          return d.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
+        }
+
+        function getDealerById(id) {
+          for (var i = 0; i < BASE_DEALERS.length; i++) {
+            if (BASE_DEALERS[i].id === id) return BASE_DEALERS[i];
+          }
+          return null;
+        }
+
+        function getProductById(id) {
+          for (var i = 0; i < PRODUCTS.length; i++) {
+            if (PRODUCTS[i].id === id) return PRODUCTS[i];
+          }
+          return PRODUCTS[1];
+        }
+
+        function getDriverById(id) {
+          for (var i = 0; i < DRIVERS.length; i++) {
+            if (DRIVERS[i].id === id) return DRIVERS[i];
+          }
+          return null;
+        }
+
+        function isDealerOpen(dealerId) {
+          var mode = state.dealerHours[dealerId] || 'auto';
+          if (mode === 'open') return true;
+          if (mode === 'closed') return false;
+          var hour = new Date().getHours();
+          return hour >= 8 && hour < 18;
+        }
+
+        function getDealerSoldCount(dealer) {
+          var completed = 0;
+          for (var i = 0; i < state.orders.length; i++) {
+            if (state.orders[i].dealerId === dealer.id && state.orders[i].status === 'Received') {
+              completed++;
+            }
+          }
+          return dealer.baseSold + completed;
+        }
+
+        function getDealerRating(dealer) {
+          var userRevs = state.reviews[dealer.id] || [];
+          if (userRevs.length === 0) return dealer.baseRating.toFixed(1);
+          var totalScore = dealer.baseRating * dealer.baseReviewCount;
+          for (var i = 0; i < userRevs.length; i++) {
+            totalScore += Number(userRevs[i].rating || 0);
+          }
+          var avg = totalScore / (dealer.baseReviewCount + userRevs.length);
+          return avg.toFixed(1);
+        }
+
+        function getDealerReviews(dealer) {
+          var userRevs = (state.reviews[dealer.id] || []).slice().sort(function (a, b) {
+            return b.ts - a.ts;
+          });
+          var combined = [];
+          for (var i = 0; i < userRevs.length; i++) {
+            combined.push({
+              author: userRevs[i].author || 'Customer',
+              rating: userRevs[i].rating,
+              text: userRevs[i].text,
+              date: formatDateShort(new Date(userRevs[i].ts))
+            });
+          }
+          for (var j = 0; j < dealer.sampleReviews.length; j++) {
+            combined.push(dealer.sampleReviews[j]);
+          }
+          return combined;
+        }
+
+        function processAutoConfirms() {
+          var now = Date.now();
+          var changed = false;
+          for (var i = 0; i < state.orders.length; i++) {
+            var o = state.orders[i];
+            if (o.status === 'Delivered' && o.deliveredAt) {
+              if (now - o.deliveredAt >= TEN_DAYS_MS) {
+                o.status = 'Received';
+                o.autoConfirmed = true;
+                o.receivedAt = o.deliveredAt + TEN_DAYS_MS;
+                changed = true;
+              }
+            }
+          }
+          if (changed) saveState();
+        }
+
+        function getDaysUntilAutoConfirm(order) {
+          if (!order.deliveredAt) return 10;
+          var remainingMs = (order.deliveredAt + TEN_DAYS_MS) - Date.now();
+          return Math.max(0, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)));
+        }
+
+        function generateReceiptCode() {
+          var chars = '0123456789';
+          var code = '';
+          for (var i = 0; i < 6; i++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+          }
+          return 'GB-' + code;
+        }
+
+        function computeGasGauge() {
+          var people = Number(state.gauge.people) || 4;
+          var elapsedMap = {
+            'just': 0,
+            '2weeks': 14,
+            '1month': 30,
+            '2months': 60,
+            '3months': 90
+          };
+          var elapsed = elapsedMap[state.gauge.lastRefill] || 0;
+          var totalDays = 14 / (people * 0.09);
+          var daysLeft = Math.max(0, Math.round(totalDays - elapsed));
+          var runOutDate = new Date(Date.now() + daysLeft * 24 * 60 * 60 * 1000);
+
+          var colorClass = 'gauge-green';
+          if (daysLeft <= 3) {
+            colorClass = 'gauge-purple';
+          } else if (daysLeft <= 7) {
+            colorClass = 'gauge-red';
+          } else if (daysLeft <= 20) {
+            colorClass = 'gauge-amber';
+          }
+
+          return {
+            daysLeft: daysLeft,
+            dateText: formatDateShort(runOutDate),
+            colorClass: colorClass,
+            showUrgent: daysLeft <= 7
+          };
+        }
+
+        function getOpenOrdersForCustomer() {
+          return state.orders.filter(function (o) {
+            if (o.status === 'Received') return false;
+            if (o.status === 'Declined' && o.declinedAck) return false;
+            return true;
+          });
+        }
+
+        function getPastOrdersForCustomer() {
+          return state.orders.filter(function (o) {
+            return o.status === 'Received' || (o.status === 'Declined' && !!o.declinedAck);
+          });
+        }
+
+        function getTotalUnreadForDealer() {
+          var sum = 0;
+          var keys = Object.keys(state.chats);
+          for (var i = 0; i < keys.length; i++) {
+            sum += Number((state.chats[keys[i]] && state.chats[keys[i]].unreadByDealer) || 0);
+          }
+          return sum;
+        }
+
+        function getConversationList() {
+          var list = [];
+          var keys = Object.keys(state.chats);
+          for (var i = 0; i < keys.length; i++) {
+            var c = state.chats[keys[i]];
+            if (c && Array.isArray(c.messages) && c.messages.length > 0) {
+              list.push(c);
+            }
+          }
+          list.sort(function (a, b) {
+            return (b.updatedAt || 0) - (a.updatedAt || 0);
+          });
+          return list;
+        }
+
+        function updateBadgesAndNav() {
+          var customerOpenCount = getOpenOrdersForCustomer().length;
+          var ordersBadge = document.getElementById('ordersNavBadge');
+          if (customerOpenCount > 0) {
+            ordersBadge.textContent = String(customerOpenCount);
+            ordersBadge.classList.remove('hidden');
+          } else {
+            ordersBadge.classList.add('hidden');
+          }
+
+          var roleCust = document.getElementById('roleCustomerBtn');
+          var roleDeal = document.getElementById('roleDealerBtn');
+          var bottomNav = document.getElementById('customerBottomNav');
+          var appShell = document.getElementById('appShell');
+
+          if (state.role === 'customer') {
+            roleCust.classList.add('active');
+            roleCust.setAttribute('aria-selected', 'true');
+            roleDeal.classList.remove('active');
+            roleDeal.setAttribute('aria-selected', 'false');
+            bottomNav.classList.remove('hidden');
+            appShell.classList.remove('no-bottom-nav');
+          } else {
+            roleDeal.classList.add('active');
+            roleDeal.setAttribute('aria-selected', 'true');
+            roleCust.classList.remove('active');
+            roleCust.setAttribute('aria-selected', 'false');
+            bottomNav.classList.add('hidden');
+            appShell.classList.add('no-bottom-nav');
+          }
+
+          var navButtons = document.querySelectorAll('.nav-tab');
+          for (var i = 0; i < navButtons.length; i++) {
+            var btn = navButtons[i];
+            if (btn.getAttribute('data-ctab') === state.customerTab && !state.customerSubView) {
+              btn.classList.add('active');
+            } else {
+              btn.classList.remove('active');
+            }
+          }
+
+          var unreadDealer = getTotalUnreadForDealer();
+          var topChatBadge = document.getElementById('topChatBadge');
+          if (state.role === 'dealer' && unreadDealer > 0) {
+            topChatBadge.textContent = String(unreadDealer);
+            topChatBadge.classList.remove('hidden');
+          } else {
+            topChatBadge.classList.add('hidden');
+          }
+        }
+
+        function renderReceiptBlock(order) {
+          var isOpen = !!state.expandedReceipts[order.id];
+          var confirmLabel = order.autoConfirmed ? 'Auto-confirmed' : 'Customer confirmed received';
+          var bodyHtml = '';
+          if (isOpen) {
+            if (order.status === 'Declined') {
+              bodyHtml =
+                '<div class="receipt-body num">' +
+                  '<div class="receipt-line"><span>Placed</span><span>' + escapeHtml(formatDateTime(order.placedAt)) + '</span></div>' +
+                  (order.acceptedAt ? '<div class="receipt-line"><span>Accepted</span><span>' + escapeHtml(formatDateTime(order.acceptedAt)) + '</span></div>' : '') +
+                  '<div class="receipt-line"><span>Declined</span><span>' + escapeHtml(formatDateTime(order.declinedAt)) + '</span></div>' +
+                  '<div class="receipt-line"><span>Reason</span><span>' + escapeHtml(order.declineReason || '—') + (order.declineNote ? ' · ' + escapeHtml(order.declineNote) : '') + '</span></div>' +
+                '</div>';
+            } else {
+              bodyHtml =
+                '<div class="receipt-body num">' +
+                  '<div class="receipt-line"><span>Placed</span><span>' + escapeHtml(formatDateTime(order.placedAt)) + '</span></div>' +
+                  '<div class="receipt-line"><span>Accepted</span><span>' + escapeHtml(formatDateTime(order.acceptedAt)) + '</span></div>' +
+                  '<div class="receipt-line"><span>Out for delivery' + (order.driver ? ' (' + escapeHtml(order.driver.name) + ')' : '') + '</span><span>' + escapeHtml(formatDateTime(order.outForDeliveryAt)) + '</span></div>' +
+                  '<div class="receipt-line"><span>Delivered</span><span>' + escapeHtml(formatDateTime(order.deliveredAt)) + '</span></div>' +
+                  '<div class="receipt-line"><span>' + confirmLabel + '</span><span>' + escapeHtml(formatDateTime(order.receivedAt)) + '</span></div>' +
+                '</div>';
+            }
+          }
+          return (
+            '<div class="receipt-box">' +
+              '<button type="button" class="receipt-toggle" data-action="toggle-receipt" data-order-id="' + escapeHtml(order.id) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+                '<span class="num">Receipt ' + escapeHtml(order.receiptId) + '</span>' +
+                '<span>' + (isOpen ? 'Hide timestamps' : 'View timestamps') + '</span>' +
+              '</button>' +
+              bodyHtml +
+            '</div>'
+          );
+        }
+
+        // ================= CUSTOMER RENDERERS =================
+
+        function renderCustomerHome() {
+          var gauge = computeGasGauge();
+          var peopleOptions = '';
+          for (var p = 1; p <= 8; p++) {
+            peopleOptions += '<option value="' + p + '"' + (Number(state.gauge.people) === p ? ' selected' : '') + '>' + p + (p === 1 ? ' person' : ' people') + '</option>';
+          }
+
+          var refillOptions = [
+            { val: 'just', label: 'Just refilled' },
+            { val: '2weeks', label: '2 weeks ago' },
+            { val: '1month', label: '1 month ago' },
+            { val: '2months', label: '2 months ago' },
+            { val: '3months', label: '3 months ago' }
+          ];
+          var refillHtml = '';
+          for (var r = 0; r < refillOptions.length; r++) {
+            var opt = refillOptions[r];
+            refillHtml += '<option value="' + opt.val + '"' + (state.gauge.lastRefill === opt.val ? ' selected' : '') + '>' + opt.label + '</option>';
+          }
+
+          var areaHtml = '';
+          for (var a = 0; a < SABAH_AREAS.length; a++) {
+            var area = SABAH_AREAS[a];
+            areaHtml += '<option value="' + escapeHtml(area) + '"' + (state.selectedArea === area ? ' selected' : '') + '>' + escapeHtml(area) + '</option>';
+          }
+
+          var filteredDealers = BASE_DEALERS.filter(function (d) {
+            return state.selectedArea === 'All of Sabah' || d.area === state.selectedArea;
+          });
+
+          var dealersHtml = '';
+          if (filteredDealers.length === 0) {
+            dealersHtml =
+              '<div class="card">' +
+                '<p style="margin:0 0 10px;font-weight:700;">No dealers listed in ' + escapeHtml(state.selectedArea) + ' yet.</p>' +
+                '<p class="muted small" style="margin:0 0 12px;">We are expanding across Sabah. Switch to All of Sabah or try a nearby town.</p>' +
+                '<button type="button" class="btn btn-secondary btn-sm" id="resetAreaBtn">Show all of Sabah</button>' +
+              '</div>';
+          } else {
+            dealersHtml = '<div class="dealer-grid">';
+            for (var i = 0; i < filteredDealers.length; i++) {
+              var d = filteredDealers[i];
+              var open = isDealerOpen(d.id);
+              var rating = getDealerRating(d);
+              var sold = getDealerSoldCount(d);
+              dealersHtml +=
+                '<div class="dealer-card">' +
+                  '<div>' +
+                    '<div class="dealer-top">' +
+                      '<button type="button" class="dealer-name-btn" data-action="open-dealer" data-dealer-id="' + d.id + '">' + escapeHtml(d.name) + '</button>' +
+                      '<span class="' + (open ? 'tag-open' : 'tag-closed') + '">' + (open ? 'Open' : 'Closed') + '</span>' +
+                    '</div>' +
+                    '<div class="dealer-badges">' +
+                      (d.verified ? '<span class="badge-verified">Verified</span>' : '') +
+                      '<span class="small muted">' + escapeHtml(d.area) + '</span>' +
+                    '</div>' +
+                    '<div class="dealer-meta num">' +
+                      '<span>Delivery <strong>' + formatRM(d.fee) + '</strong></span>' +
+                      '<span aria-hidden="true">·</span>' +
+                      '<span><strong>★ ' + rating + '</strong></span>' +
+                      '<span aria-hidden="true">·</span>' +
+                      '<span><strong>' + sold + '</strong> sold</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="dealer-actions">' +
+                    '<button type="button" class="btn btn-primary btn-sm" data-action="order-dealer" data-dealer-id="' + d.id + '">Order gas</button>' +
+                    '<button type="button" class="btn btn-secondary btn-sm" data-action="msg-dealer" data-dealer-id="' + d.id + '">Message</button>' +
+                  '</div>' +
+                '</div>';
+            }
+            dealersHtml += '</div>';
+          }
+
+          return (
+            '<section class="card" aria-label="Gas Gauge">' +
+              '<h2 class="card-title">Gas Gauge</h2>' +
+              '<div class="gauge-grid">' +
+                '<div class="field" style="margin-bottom:0;">' +
+                  '<label for="gaugePeople">Household size</label>' +
+                  '<select id="gaugePeople" class="select">' + peopleOptions + '</select>' +
+                '</div>' +
+                '<div class="field" style="margin-bottom:0;">' +
+                  '<label for="gaugeRefill">Last refill</label>' +
+                  '<select id="gaugeRefill" class="select">' + refillHtml + '</select>' +
+                '</div>' +
+              '</div>' +
+              '<div class="gauge-result">' +
+                '<p class="gauge-headline num ' + gauge.colorClass + '">Your gas will run out in about ' + gauge.daysLeft + ' ' + (gauge.daysLeft === 1 ? 'day' : 'days') + '</p>' +
+                '<p class="gauge-date num">Estimated date: ' + escapeHtml(gauge.dateText) + '</p>' +
+                (gauge.showUrgent ? '<p class="gauge-warn">Order now so you don\'t run out while cooking</p>' : '') +
+                '<p class="gauge-note">Rough estimate for a 14 kg cylinder (0.09 kg per person per day).</p>' +
+              '</div>' +
+            '</section>' +
+
+            '<section class="card" style="padding:14px 16px;">' +
+              '<div class="field" style="margin-bottom:0;">' +
+                '<label for="areaFilterSelect">Your area in Sabah</label>' +
+                '<select id="areaFilterSelect" class="select">' + areaHtml + '</select>' +
+              '</div>' +
+            '</section>' +
+
+            '<div class="section-head">' +
+              '<h2 class="section-title">Gas dealers</h2>' +
+              '<span class="small muted num">' + filteredDealers.length + ' ' + (filteredDealers.length === 1 ? 'dealer' : 'dealers') + '</span>' +
+            '</div>' +
+            dealersHtml
+          );
+        }
+
+        function renderDealerPage() {
+          var d = getDealerById(state.selectedDealerId);
+          if (!d) {
+            state.customerSubView = null;
+            return renderCustomerHome();
+          }
+          var open = isDealerOpen(d.id);
+          var rating = getDealerRating(d);
+          var sold = getDealerSoldCount(d);
+          var reviews = getDealerReviews(d);
+          var mapsQuery = encodeURIComponent(d.name + ' ' + d.area + ' Sabah Malaysia');
+          var mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + mapsQuery;
+
+          var reviewsHtml = '';
+          for (var i = 0; i < reviews.length; i++) {
+            var rv = reviews[i];
+            var stars = '';
+            for (var s = 1; s <= 5; s++) {
+              stars += s <= rv.rating ? '★' : '☆';
+            }
+            reviewsHtml +=
+              '<div class="review-item">' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">' +
+                  '<strong>' + escapeHtml(rv.author) + '</strong>' +
+                  '<span class="small muted num">' + escapeHtml(rv.date) + '</span>' +
+                '</div>' +
+                '<div class="num" style="color:var(--yellow);font-weight:800;letter-spacing:1px;margin:2px 0;">' + stars + '</div>' +
+                '<p style="margin:2px 0 0;font-size:0.92rem;">' + (rv.text ? escapeHtml(rv.text) : '<span class="muted">No written comment</span>') + '</p>' +
+              '</div>';
+          }
+
+          return (
+            '<div style="margin-bottom:12px;">' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="backFromDealerBtn">← Back to dealers</button>' +
+            '</div>' +
+
+            '<section class="card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">' +
+                '<h2 class="card-title" style="margin:0;font-size:1.25rem;">' + escapeHtml(d.name) + '</h2>' +
+                '<span class="' + (open ? 'tag-open' : 'tag-closed') + '">' + (open ? 'Open' : 'Closed') + '</span>' +
+              '</div>' +
+              '<div class="dealer-badges" style="margin-top:8px;">' +
+                (d.verified ? '<span class="badge-verified">Verified</span>' : '') +
+                '<span class="small muted">' + escapeHtml(d.area) + ', Sabah</span>' +
+              '</div>' +
+              '<div class="dealer-meta num" style="margin-top:10px;">' +
+                '<span>★ <strong>' + rating + '</strong></span>' +
+                '<span aria-hidden="true">·</span>' +
+                '<span><strong>' + sold + '</strong> sold</span>' +
+                '<span aria-hidden="true">·</span>' +
+                '<span>Delivery <strong>' + formatRM(d.fee) + '</strong></span>' +
+              '</div>' +
+              '<div class="dealer-actions" style="margin-top:14px;">' +
+                '<button type="button" class="btn btn-primary" data-action="order-dealer" data-dealer-id="' + d.id + '">Order gas</button>' +
+                '<button type="button" class="btn btn-secondary" data-action="msg-dealer" data-dealer-id="' + d.id + '">Message</button>' +
+              '</div>' +
+            '</section>' +
+
+            '<section class="card">' +
+              '<h3 class="card-title">Location</h3>' +
+              '<p style="margin:0 0 12px;font-size:0.94rem;">' + escapeHtml(d.address) + '</p>' +
+              '<a class="btn btn-secondary btn-sm" href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>' +
+            '</section>' +
+
+            '<section class="card">' +
+              '<h3 class="card-title">Customer feedback</h3>' +
+              reviewsHtml +
+            '</section>'
+          );
+        }
+
+        function renderOrderForm() {
+          var d = getDealerById(state.selectedDealerId);
+          if (!d) {
+            state.customerSubView = null;
+            return renderCustomerHome();
+          }
+          var open = isDealerOpen(d.id);
+          var prod = getProductById(state.selectedProductId);
+          var total = prod.price + d.fee + APP_FEE;
+
+          var prodHtml = '';
+          for (var i = 0; i < PRODUCTS.length; i++) {
+            var p = PRODUCTS[i];
+            var selected = p.id === prod.id;
+            prodHtml +=
+              '<button type="button" class="product-option' + (selected ? ' selected' : '') + '" data-action="select-product" data-product-id="' + p.id + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+                '<span style="font-weight:700;">' + escapeHtml(p.name) + '</span>' +
+                '<span class="product-price num">' + formatRM(p.price) + '</span>' +
+              '</button>';
+          }
+
+          return (
+            '<div style="margin-bottom:12px;">' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="backFromOrderBtn">← Back</button>' +
+            '</div>' +
+
+            '<section class="card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">' +
+                '<div>' +
+                  '<h2 class="card-title" style="margin:0;">Order from ' + escapeHtml(d.name) + '</h2>' +
+                  '<div class="small muted">' + escapeHtml(d.area) + '</div>' +
+                '</div>' +
+                '<span class="' + (open ? 'tag-open' : 'tag-closed') + '">' + (open ? 'Open' : 'Closed') + '</span>' +
+              '</div>' +
+              (!open ? '<p class="small muted" style="margin:6px 0 0;">Shop hours are 8 AM – 6 PM, but you can still place your order now.</p>' : '') +
+            '</section>' +
+
+            '<form id="orderForm" class="card" novalidate>' +
+              '<h3 class="card-title">1. Choose gas cylinder</h3>' +
+              '<div class="product-list">' + prodHtml + '</div>' +
+
+              '<h3 class="card-title">2. Delivery details</h3>' +
+              '<div class="field">' +
+                '<label for="orderName">Your name</label>' +
+                '<input id="orderName" class="input" type="text" placeholder="e.g. Siti Aminah" value="' + escapeHtml(state.profile.name || '') + '" />' +
+                '<div class="field-error hidden" id="orderNameErr">Please enter your name.</div>' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="orderPhone">Phone number</label>' +
+                '<input id="orderPhone" class="input" type="tel" placeholder="e.g. 012-345 6789" value="' + escapeHtml(state.profile.phone || '') + '" />' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="orderAddress">Delivery address in Sabah</label>' +
+                '<textarea id="orderAddress" class="textarea" placeholder="House no., street, kampung / taman, town">' + escapeHtml(state.profile.address || '') + '</textarea>' +
+                '<div class="field-error hidden" id="orderAddressErr">Please enter your delivery address.</div>' +
+              '</div>' +
+
+              '<h3 class="card-title">3. Price breakdown</h3>' +
+              '<div class="breakdown num">' +
+                '<div class="breakdown-row"><span>' + escapeHtml(prod.name) + '</span><span>' + formatRM(prod.price) + '</span></div>' +
+                '<div class="breakdown-row"><span>Dealer delivery fee</span><span>' + formatRM(d.fee) + '</span></div>' +
+                '<div class="breakdown-row"><span>GasBH app fee</span><span>' + formatRM(APP_FEE) + '</span></div>' +
+                '<div class="breakdown-total"><span>Total (Cash on Delivery)</span><span>' + formatRM(total) + '</span></div>' +
+              '</div>' +
+
+              '<p class="small muted" style="margin:0 0 12px;">One-off order only — no scheduled or repeat refills, since households keep spare cylinders.</p>' +
+              '<button type="submit" class="btn btn-primary btn-full">Confirm order · ' + formatRM(total) + '</button>' +
+            '</form>'
+          );
+        }
+
+        function renderCustomerOrderCard(o, isPast) {
+          if (o.status === 'Declined') {
+            var reasonText = 'Reason: ' + escapeHtml(o.declineReason || 'Other') + (o.declineNote ? ' · ' + escapeHtml(o.declineNote) : '');
+            return (
+              '<article class="order-card">' +
+                '<div class="order-head">' +
+                  '<div>' +
+                    '<div style="font-weight:800;font-size:1.02rem;">' + escapeHtml(o.dealerName) + '</div>' +
+                    '<div class="small muted">' + escapeHtml(o.productName) + ' · <strong class="num" style="color:var(--text);">' + formatRM(o.total) + '</strong> (COD)</div>' +
+                  '</div>' +
+                  '<div style="display:flex;align-items:center;gap:8px;">' +
+                    '<span class="tag-closed">Declined</span>' +
+                    '<button type="button" class="round-chat-btn" data-action="msg-dealer" data-dealer-id="' + escapeHtml(o.dealerId) + '" aria-label="Chat with ' + escapeHtml(o.dealerName) + '">' +
+                      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="info-row" style="color:var(--red-text);font-weight:700;">' +
+                  (isPast ? reasonText : ('The dealer declined this order. ' + reasonText)) +
+                '</div>' +
+                '<div class="info-row"><strong>Deliver to:</strong> ' + escapeHtml(o.address) + '</div>' +
+
+                '<div class="order-actions">' +
+                  '<button type="button" class="btn btn-primary btn-sm" data-action="order-another-dealer">Order from another dealer</button>' +
+                  (!isPast
+                    ? '<button type="button" class="btn btn-secondary btn-sm" data-action="customer-ack-decline" data-order-id="' + escapeHtml(o.id) + '">OK, got it</button>'
+                    : '') +
+                '</div>' +
+
+                renderReceiptBlock(o) +
+              '</article>'
+            );
+          }
+
+          var steps = ['Placed', 'Accepted', 'Out for delivery', 'Delivered'];
+          var stepIdx = steps.indexOf(o.status);
+          if (o.status === 'Received') stepIdx = 3;
+
+          var stepsHtml = '<div class="steps-bar">';
+          for (var s = 0; s < steps.length; s++) {
+            var done = s <= stepIdx;
+            var isDeliv = s === 3 && stepIdx === 3;
+            stepsHtml +=
+              '<div class="step-item' + (done ? ' done' : '') + (isDeliv ? ' delivered' : '') + '">' +
+                '<div class="step-line"></div>' +
+                '<div class="step-label">' + steps[s] + '</div>' +
+              '</div>';
+          }
+          stepsHtml += '</div>';
+
+          var driverHtml = '';
+          if (o.driver) {
+            driverHtml = '<div class="info-row"><strong>Driver:</strong> ' + escapeHtml(o.driver.name) + ' · <span class="num">' + escapeHtml(o.driver.phone) + '</span></div>';
+          }
+
+          var statusNote = '';
+          if (!isPast && o.status === 'Delivered') {
+            var daysLeft = getDaysUntilAutoConfirm(o);
+            statusNote = '<div class="info-row small muted num">Auto-confirms as received in ' + daysLeft + ' ' + (daysLeft === 1 ? 'day' : 'days') + ' if you do not tap Order received.</div>';
+          }
+          if (isPast) {
+            statusNote = '<div class="info-row small" style="color:var(--green-text);font-weight:700;">' +
+              (o.autoConfirmed ? 'Auto-confirmed after 10 days' : 'Received by customer') +
+              (o.rating ? ' · Rated ★ ' + o.rating + '/5' : '') +
+            '</div>';
+          }
+
+          return (
+            '<article class="order-card">' +
+              '<div class="order-head">' +
+                '<div>' +
+                  '<div style="font-weight:800;font-size:1.02rem;">' + escapeHtml(o.dealerName) + '</div>' +
+                  '<div class="small muted">' + escapeHtml(o.productName) + ' · <strong class="num" style="color:var(--text);">' + formatRM(o.total) + '</strong> (COD)</div>' +
+                '</div>' +
+                '<button type="button" class="round-chat-btn" data-action="msg-dealer" data-dealer-id="' + escapeHtml(o.dealerId) + '" aria-label="Chat with ' + escapeHtml(o.dealerName) + '">' +
+                  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>' +
+                '</button>' +
+              '</div>' +
+
+              (!isPast ? ('<div class="info-row"><strong>Status:</strong> ' + escapeHtml(o.status) + '</div>' + stepsHtml) : '') +
+
+              '<div class="info-row"><strong>Deliver to:</strong> ' + escapeHtml(o.address) + '</div>' +
+              driverHtml +
+              statusNote +
+
+              '<div class="order-actions">' +
+                (!isPast && o.status === 'Delivered'
+                  ? '<button type="button" class="btn btn-green btn-sm" data-action="customer-received" data-order-id="' + escapeHtml(o.id) + '">Order received</button>'
+                  : '') +
+                '<button type="button" class="btn btn-secondary btn-sm" data-action="order-again" data-dealer-id="' + escapeHtml(o.dealerId) + '" data-product-id="' + escapeHtml(o.productId) + '">Order again</button>' +
+              '</div>' +
+
+              renderReceiptBlock(o) +
+            '</article>'
+          );
+        }
+
+        function renderCustomerOrders() {
+          var active = getOpenOrdersForCustomer().slice().sort(function (a, b) { return b.placedAt - a.placedAt; });
+          var past = getPastOrdersForCustomer().slice().sort(function (a, b) {
+            return (b.receivedAt || b.declinedAt || b.placedAt) - (a.receivedAt || a.declinedAt || a.placedAt);
+          });
+
+          var html = '<div class="section-head" style="margin-top:4px;"><h2 class="section-title">Active orders</h2><span class="small muted num">' + active.length + ' open</span></div>';
+
+          if (active.length === 0) {
+            html +=
+              '<div class="card">' +
+                '<p style="margin:0 0 8px;font-weight:700;">No active gas orders right now.</p>' +
+                '<p class="small muted" style="margin:0 0 12px;">Pick a dealer from Home whenever you are ready to refill or buy a cylinder.</p>' +
+                '<button type="button" class="btn btn-primary btn-sm" id="goHomeFromOrdersBtn">Browse dealers</button>' +
+              '</div>';
+          } else {
+            for (var i = 0; i < active.length; i++) {
+              html += renderCustomerOrderCard(active[i], false);
+            }
+          }
+
+          html +=
+            '<div style="margin-top:16px;">' +
+              '<button type="button" class="btn btn-secondary btn-full" id="togglePastOrdersBtn">' +
+                'Past orders (' + past.length + ') ' + (state.pastOrdersOpen ? '▲' : '▼') +
+              '</button>' +
+            '</div>';
+
+          if (state.pastOrdersOpen) {
+            html += '<div style="margin-top:12px;">';
+            if (past.length === 0) {
+              html += '<div class="card small muted">No completed past orders yet.</div>';
+            } else {
+              for (var j = 0; j < past.length; j++) {
+                html += renderCustomerOrderCard(past[j], true);
+              }
+            }
+            html += '</div>';
+          }
+
+          return html;
+        }
+
+        function renderCustomerMe() {
+          var nameTrim = (state.profile.name || '').trim();
+          var initial = nameTrim ? nameTrim.charAt(0).toUpperCase() : 'G';
+          var openCount = getOpenOrdersForCustomer().length;
+          var pastCount = state.orders.filter(function (o) { return o.status === 'Received'; }).length;
+
+          var areaOpts = '';
+          for (var i = 1; i < SABAH_AREAS.length; i++) {
+            var a = SABAH_AREAS[i];
+            areaOpts += '<option value="' + escapeHtml(a) + '"' + (state.profile.area === a ? ' selected' : '') + '>' + escapeHtml(a) + '</option>';
+          }
+
+          return (
+            '<section class="card">' +
+              '<div class="profile-head">' +
+                '<div class="avatar" aria-hidden="true">' + escapeHtml(initial) + '</div>' +
+                '<div>' +
+                  '<div style="font-size:1.15rem;font-weight:800;">' + escapeHtml(nameTrim || 'Sabah Customer') + '</div>' +
+                  '<div class="small muted">' + escapeHtml(state.profile.area || 'Kota Kinabalu') + ', Sabah</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="stats-grid num">' +
+                '<div class="stat-box"><div class="stat-val">' + openCount + '</div><div class="stat-lbl">Active orders</div></div>' +
+                '<div class="stat-box"><div class="stat-val">' + pastCount + '</div><div class="stat-lbl">Completed orders</div></div>' +
+              '</div>' +
+            '</section>' +
+
+            '<form id="meForm" class="card">' +
+              '<h2 class="card-title">Saved delivery details</h2>' +
+              '<p class="small muted" style="margin:0 0 12px;">Saved here so your order form is pre-filled automatically.</p>' +
+              '<div class="field">' +
+                '<label for="meName">Name</label>' +
+                '<input id="meName" class="input" type="text" placeholder="Your full name" value="' + escapeHtml(state.profile.name || '') + '" />' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="mePhone">Phone</label>' +
+                '<input id="mePhone" class="input" type="tel" placeholder="e.g. 012-345 6789" value="' + escapeHtml(state.profile.phone || '') + '" />' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="meAddress">Delivery address</label>' +
+                '<textarea id="meAddress" class="textarea" placeholder="House no., street, kampung / taman">' + escapeHtml(state.profile.address || '') + '</textarea>' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="meArea">Area in Sabah</label>' +
+                '<select id="meArea" class="select">' + areaOpts + '</select>' +
+              '</div>' +
+              '<button type="submit" class="btn btn-primary btn-full">Save details</button>' +
+            '</form>'
+          );
+        }
+
+        function renderChatThread(isDealerSide) {
+          var dealerId = state.activeChatDealerId;
+          var d = getDealerById(dealerId);
+          if (!d) {
+            if (isDealerSide) {
+              state.dealerSubView = null;
+              return renderDealerView();
+            } else {
+              state.customerSubView = null;
+              return renderCustomerHome();
+            }
+          }
+
+          var convo = state.chats[dealerId] || { dealerId: dealerId, messages: [] };
+          var bubblesHtml = '';
+          if (convo.messages.length === 0) {
+            bubblesHtml = '<p class="small muted" style="text-align:center;margin:40px 0;">Start a conversation with ' + escapeHtml(d.name) + '.</p>';
+          } else {
+            for (var i = 0; i < convo.messages.length; i++) {
+              var m = convo.messages[i];
+              var isMine = isDealerSide ? (m.sender === 'dealer') : (m.sender === 'customer');
+              bubblesHtml +=
+                '<div class="bubble-wrap ' + (isMine ? 'mine' : 'theirs') + '">' +
+                  '<div class="bubble">' + escapeHtml(m.text) + '</div>' +
+                  '<div class="bubble-time num">' + (m.sender === 'dealer' ? escapeHtml(d.name) : escapeHtml(state.profile.name || 'Customer')) + ' · ' + escapeHtml(formatTimeShort(m.ts)) + '</div>' +
+                '</div>';
+            }
+          }
+
+          return (
+            '<div style="margin-bottom:12px;">' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="backFromChatBtn">← Back</button>' +
+            '</div>' +
+            '<section class="card">' +
+              '<div style="margin-bottom:10px;">' +
+                '<h2 class="card-title" style="margin:0;">' + escapeHtml(isDealerSide ? ((state.profile.name || 'Customer') + ' ↔ ' + d.name) : d.name) + '</h2>' +
+                '<div class="small muted">' + escapeHtml(d.area) + '</div>' +
+              '</div>' +
+              '<div class="chat-thread" id="chatMessagesBox">' + bubblesHtml + '</div>' +
+              '<form id="chatSendForm" class="chat-compose">' +
+                '<input id="chatMessageInput" class="input" type="text" placeholder="Type a message..." autocomplete="off" />' +
+                '<button type="submit" class="btn btn-primary">Send</button>' +
+              '</form>' +
+            '</section>'
+          );
+        }
+
+        function renderMyChats() {
+          var q = (state.chatSearch || '').trim().toLowerCase();
+          var convos = getConversationList().filter(function (c) {
+            if (!q) return true;
+            var d = getDealerById(c.dealerId);
+            if (d && d.name.toLowerCase().indexOf(q) !== -1) return true;
+            for (var i = 0; i < c.messages.length; i++) {
+              if ((c.messages[i].text || '').toLowerCase().indexOf(q) !== -1) return true;
+            }
+            return false;
+          });
+
+          var listHtml = '';
+          if (convos.length === 0) {
+            listHtml = '<div class="card small muted">' + (q ? 'No chats match your search.' : 'No conversations yet. Tap Message on any dealer to start chatting.') + '</div>';
+          } else {
+            for (var j = 0; j < convos.length; j++) {
+              var c = convos[j];
+              var d = getDealerById(c.dealerId);
+              if (!d) continue;
+              var lastMsg = c.messages[c.messages.length - 1];
+              listHtml +=
+                '<button type="button" class="chat-list-item" data-action="open-chat-from-list" data-dealer-id="' + d.id + '">' +
+                  '<div style="min-width:0;flex:1;">' +
+                    '<div style="font-weight:800;">' + escapeHtml(d.name) + '</div>' +
+                    '<div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(lastMsg.text) + '</div>' +
+                  '</div>' +
+                  '<span class="small muted num" style="flex-shrink:0;">' + escapeHtml(formatTimeShort(lastMsg.ts)) + '</span>' +
+                '</button>';
+            }
+          }
+
+          return (
+            '<div style="margin-bottom:12px;">' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="backFromMyChatsBtn">← Back</button>' +
+            '</div>' +
+            '<section class="card">' +
+              '<h2 class="card-title">My chats</h2>' +
+              '<div class="field">' +
+                '<input id="chatSearchInput" class="input" type="search" placeholder="Search by dealer or message..." value="' + escapeHtml(state.chatSearch || '') + '" />' +
+              '</div>' +
+              listHtml +
+            '</section>'
+          );
+        }
+
+        // ================= DEALER RENDERERS =================
+
+        function renderDealerView() {
+          if (state.dealerSubView === 'chat') {
+            return renderChatThread(true);
+          }
+
+          var totalOrders = state.orders.length;
+          var openCount = 0;
+          var deliveredCount = 0;
+          var salesTotal = 0;
+
+          for (var i = 0; i < state.orders.length; i++) {
+            var o = state.orders[i];
+            if (o.status === 'Placed' || o.status === 'Accepted' || o.status === 'Out for delivery') {
+              openCount++;
+            } else if (o.status === 'Delivered' || o.status === 'Received') {
+              deliveredCount++;
+              salesTotal += Math.max(0, Number(o.total || 0) - APP_FEE);
+            }
+          }
+
+          var hoursRows = '';
+          for (var h = 0; h < BASE_DEALERS.length; h++) {
+            var dl = BASE_DEALERS[h];
+            var cur = state.dealerHours[dl.id] || 'auto';
+            hoursRows +=
+              '<div class="shop-hours-row">' +
+                '<div>' +
+                  '<div style="font-weight:700;font-size:0.92rem;">' + escapeHtml(dl.name) + '</div>' +
+                  '<div class="small muted">' + escapeHtml(dl.area) + '</div>' +
+                '</div>' +
+                '<select class="select" data-action="dealer-hours-select" data-dealer-id="' + dl.id + '" aria-label="Shop status for ' + escapeHtml(dl.name) + '">' +
+                  '<option value="auto"' + (cur === 'auto' ? ' selected' : '') + '>Auto</option>' +
+                  '<option value="open"' + (cur === 'open' ? ' selected' : '') + '>Open</option>' +
+                  '<option value="closed"' + (cur === 'closed' ? ' selected' : '') + '>Closed</option>' +
+                '</select>' +
+              '</div>';
+          }
+
+          var customerOrdersList = state.orders.filter(function (o) {
+            return o.status !== 'Received' && o.status !== 'Declined';
+          });
+          var declinedList = state.orders.filter(function (o) {
+            return o.status === 'Declined';
+          });
+          if (state.dealerTab === 'declined' && declinedList.length === 0) {
+            state.dealerTab = 'orders';
+          }
+          var unseenDeclinedCount = declinedList.filter(function (o) {
+            return !o.dealerSeenDeclined;
+          }).length;
+          var unreadChats = getTotalUnreadForDealer();
+
+          var tabBody = '';
+          if (state.dealerTab === 'orders') {
+            tabBody = renderDealerOrdersTab(customerOrdersList);
+          } else if (state.dealerTab === 'received') {
+            tabBody = renderDealerReceivedTab();
+          } else if (state.dealerTab === 'declined') {
+            tabBody = renderDealerDeclinedTab(declinedList);
+          } else {
+            tabBody = renderDealerChatsTab();
+          }
+
+          return (
+            '<section class="card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+                '<h2 class="card-title" style="margin:0;">Dealer summary</h2>' +
+                (!state.clearConfirmVisible
+                  ? '<button type="button" class="btn btn-danger-outline btn-sm" id="clearDemoBtn">Clear demo orders</button>'
+                  : '') +
+              '</div>' +
+              (state.clearConfirmVisible
+                ? '<div class="inline-confirm" style="margin-bottom:12px;">' +
+                    '<span class="small" style="font-weight:700;">Remove all demo orders?</span>' +
+                    '<button type="button" class="btn btn-danger-outline btn-sm" id="confirmClearBtn">Yes, clear</button>' +
+                    '<button type="button" class="btn btn-secondary btn-sm" id="cancelClearBtn">Cancel</button>' +
+                  '</div>'
+                : '') +
+              '<div class="stats-grid stats-grid-4 num" style="margin-bottom:0;">' +
+                '<div class="stat-box"><div class="stat-val">' + totalOrders + '</div><div class="stat-lbl">Total orders</div></div>' +
+                '<div class="stat-box"><div class="stat-val">' + openCount + '</div><div class="stat-lbl">Open</div></div>' +
+                '<div class="stat-box"><div class="stat-val">' + deliveredCount + '</div><div class="stat-lbl">Delivered</div></div>' +
+                '<div class="stat-box"><div class="stat-val">' + formatRM(salesTotal) + '</div><div class="stat-lbl">Sales (excl. RM1 fee)</div></div>' +
+              '</div>' +
+            '</section>' +
+
+            '<section class="card" style="padding:10px 16px;">' +
+              '<button type="button" class="collapse-btn" id="toggleShopHoursBtn" aria-expanded="' + (state.shopHoursOpen ? 'true' : 'false') + '">' +
+                '<span>Shop open / closed</span>' +
+                '<span>' + (state.shopHoursOpen ? '▲' : '▼') + '</span>' +
+              '</button>' +
+              (state.shopHoursOpen ? ('<div style="margin-top:4px;">' + hoursRows + '</div>') : '') +
+            '</section>' +
+
+            '<div class="sub-tabs' + (declinedList.length > 0 ? ' sub-tabs-4' : '') + '" role="tablist">' +
+              '<button type="button" class="sub-tab' + (state.dealerTab === 'orders' ? ' active' : '') + '" data-dtab="orders">' +
+                '<span>Customer orders</span>' +
+                (customerOrdersList.length > 0 ? '<span class="sub-tab-count num">' + customerOrdersList.length + '</span>' : '') +
+              '</button>' +
+              '<button type="button" class="sub-tab' + (state.dealerTab === 'received' ? ' active' : '') + '" data-dtab="received">' +
+                '<span>Received</span>' +
+              '</button>' +
+              '<button type="button" class="sub-tab' + (state.dealerTab === 'chats' ? ' active' : '') + '" data-dtab="chats">' +
+                '<span>Chats</span>' +
+                (unreadChats > 0 ? '<span class="sub-tab-count num">' + unreadChats + '</span>' : '') +
+              '</button>' +
+              (declinedList.length > 0
+                ? '<button type="button" class="sub-tab' + (state.dealerTab === 'declined' ? ' active' : '') + '" data-dtab="declined">' +
+                    '<span class="num">Declined' + (unseenDeclinedCount > 0 ? ' (' + unseenDeclinedCount + ')' : '') + '</span>' +
+                  '</button>'
+                : '') +
+            '</div>' +
+
+            tabBody
+          );
+        }
+
+        function renderDeclineBox(orderId) {
+          var reasonOpts = '<option value="">Choose a reason...</option>';
+          for (var r = 0; r < DECLINE_REASONS.length; r++) {
+            var reason = DECLINE_REASONS[r];
+            reasonOpts += '<option value="' + escapeHtml(reason) + '"' + (state.declineDraftReason === reason ? ' selected' : '') + '>' + escapeHtml(reason) + '</option>';
+          }
+          return (
+            '<div class="decline-box">' +
+              '<div class="field">' +
+                '<label for="declineReason_' + escapeHtml(orderId) + '">Reason for declining</label>' +
+                '<select id="declineReason_' + escapeHtml(orderId) + '" class="select">' + reasonOpts + '</select>' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="declineNote_' + escapeHtml(orderId) + '">Note to the customer (optional)</label>' +
+                '<textarea id="declineNote_' + escapeHtml(orderId) + '" class="textarea" placeholder="Add a brief note...">' + escapeHtml(state.declineDraftNote || '') + '</textarea>' +
+              '</div>' +
+              (state.declineError ? '<div class="field-error" style="margin-bottom:10px;">' + escapeHtml(state.declineError) + '</div>' : '') +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-danger-outline btn-sm" data-action="dealer-confirm-decline" data-order-id="' + escapeHtml(orderId) + '">Confirm decline</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-action="dealer-cancel-decline">Cancel</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        function renderDealerOrdersTab(list) {
+          var sorted = list.slice().sort(function (a, b) { return b.placedAt - a.placedAt; });
+          if (sorted.length === 0) {
+            return '<div class="card small muted">No pending customer orders right now. Switch to Customer to place a demo order.</div>';
+          }
+
+          var html = '';
+          for (var i = 0; i < sorted.length; i++) {
+            var o = sorted[i];
+            var dealerSales = Math.max(0, Number(o.total || 0) - APP_FEE);
+            var actionHtml = '';
+            var isDecliningThis = state.decliningOrderId === o.id;
+
+            if (o.status === 'Placed') {
+              actionHtml =
+                '<div class="order-actions">' +
+                  '<button type="button" class="btn btn-primary btn-sm" data-action="dealer-accept" data-order-id="' + escapeHtml(o.id) + '">Accept order</button>' +
+                  '<button type="button" class="btn btn-danger-outline btn-sm" data-action="dealer-open-decline" data-order-id="' + escapeHtml(o.id) + '">Decline order</button>' +
+                '</div>';
+            } else if (o.status === 'Accepted') {
+              var driverOpts = '';
+              for (var dr = 0; dr < DRIVERS.length; dr++) {
+                var drv = DRIVERS[dr];
+                driverOpts += '<option value="' + drv.id + '">' + escapeHtml(drv.name) + ' (' + escapeHtml(drv.phone) + ')</option>';
+              }
+              actionHtml =
+                '<div class="driver-row">' +
+                  '<select class="select" id="driverSelect_' + escapeHtml(o.id) + '" aria-label="Choose driver">' + driverOpts + '</select>' +
+                  '<button type="button" class="btn btn-primary btn-sm" data-action="dealer-sendout" data-order-id="' + escapeHtml(o.id) + '">Send out for delivery</button>' +
+                '</div>' +
+                '<div class="order-actions">' +
+                  '<button type="button" class="btn btn-danger-outline btn-sm" data-action="dealer-open-decline" data-order-id="' + escapeHtml(o.id) + '">Decline order</button>' +
+                '</div>';
+            } else if (o.status === 'Out for delivery') {
+              actionHtml =
+                '<div class="order-actions">' +
+                  '<button type="button" class="btn btn-green btn-sm" data-action="dealer-deliver" data-order-id="' + escapeHtml(o.id) + '">Mark as delivered</button>' +
+                '</div>';
+            } else if (o.status === 'Delivered') {
+              var daysLeft = getDaysUntilAutoConfirm(o);
+              actionHtml =
+                '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);">' +
+                  '<div class="small num" style="font-weight:700;margin-bottom:8px;">Waiting for the customer to tap Order received. Auto-confirms in ' + daysLeft + ' ' + (daysLeft === 1 ? 'day' : 'days') + '.</div>' +
+                  '<button type="button" class="btn btn-secondary btn-sm" data-action="demo-skip-10" data-order-id="' + escapeHtml(o.id) + '">Demo: skip 10 days</button>' +
+                '</div>';
+            }
+
+            html +=
+              '<article class="order-card">' +
+                '<div class="order-head">' +
+                  '<div>' +
+                    '<div style="font-weight:800;">' + escapeHtml(o.customerName) + ' · <span class="muted">' + escapeHtml(o.dealerName) + '</span></div>' +
+                    '<div class="small muted">' + escapeHtml(o.productName) + ' · <strong class="num" style="color:var(--text);">' + formatRM(o.total) + '</strong> <span class="num">(Dealer net ' + formatRM(dealerSales) + ')</span></div>' +
+                  '</div>' +
+                  '<span class="badge-verified">' + escapeHtml(o.status) + '</span>' +
+                '</div>' +
+                '<div class="info-row"><strong>Address:</strong> ' + escapeHtml(o.address) + '</div>' +
+                (o.customerPhone ? '<div class="info-row"><strong>Phone:</strong> <span class="num">' + escapeHtml(o.customerPhone) + '</span></div>' : '') +
+                (o.driver ? '<div class="info-row"><strong>Driver:</strong> ' + escapeHtml(o.driver.name) + ' · <span class="num">' + escapeHtml(o.driver.phone) + '</span></div>' : '') +
+                actionHtml +
+                (isDecliningThis ? renderDeclineBox(o.id) : '') +
+                renderReceiptBlock(o) +
+              '</article>';
+          }
+          return html;
+        }
+
+        function renderDealerReceivedTab() {
+          var received = state.orders.filter(function (o) {
+            return o.status === 'Received';
+          }).slice().sort(function (a, b) {
+            return (b.receivedAt || b.placedAt) - (a.receivedAt || a.placedAt);
+          });
+
+          var monthCounts = {};
+          for (var i = 0; i < received.length; i++) {
+            var mk = getMonthKey(received[i].receivedAt || received[i].placedAt);
+            monthCounts[mk] = (monthCounts[mk] || 0) + 1;
+          }
+
+          var monthKeys = Object.keys(monthCounts).sort().reverse();
+          if (state.receivedMonthFilter !== 'all' && !monthCounts[state.receivedMonthFilter]) {
+            state.receivedMonthFilter = 'all';
+          }
+
+          var monthOpts = '<option value="all"' + (state.receivedMonthFilter === 'all' ? ' selected' : '') + '>All months (' + received.length + ')</option>';
+          for (var m = 0; m < monthKeys.length; m++) {
+            var k = monthKeys[m];
+            monthOpts += '<option value="' + k + '"' + (state.receivedMonthFilter === k ? ' selected' : '') + '>' + escapeHtml(getMonthLabel(k)) + ' (' + monthCounts[k] + ')</option>';
+          }
+
+          var filtered = received.filter(function (o) {
+            if (state.receivedMonthFilter === 'all') return true;
+            return getMonthKey(o.receivedAt || o.placedAt) === state.receivedMonthFilter;
+          });
+
+          var html =
+            '<div class="month-head">' +
+              '<h2 class="section-title">Received orders</h2>' +
+              '<select id="receivedMonthSelect" class="select num" aria-label="Filter received orders by month">' + monthOpts + '</select>' +
+            '</div>';
+
+          if (filtered.length === 0) {
+            html += '<div class="card small muted">No received orders yet. Orders move here after the customer taps Order received or after 10 days.</div>';
+            return html;
+          }
+
+          for (var j = 0; j < filtered.length; j++) {
+            var o = filtered[j];
+            html +=
+              '<article class="order-card" style="padding:13px 15px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+                  '<div style="font-weight:800;">' + escapeHtml(o.customerName) + ' · ' + escapeHtml(o.dealerName) + '</div>' +
+                  '<strong class="num">' + formatRM(o.total) + '</strong>' +
+                '</div>' +
+                '<div class="small muted" style="margin-top:3px;">' + escapeHtml(o.productName) + '</div>' +
+                '<div class="info-row small"><strong>Address:</strong> ' + escapeHtml(o.address) + '</div>' +
+                '<div class="info-row small"><strong>Driver:</strong> ' + (o.driver ? (escapeHtml(o.driver.name) + ' · <span class="num">' + escapeHtml(o.driver.phone) + '</span>') : '—') + '</div>' +
+                (o.autoConfirmed
+                  ? '<div class="small" style="color:var(--crimson);font-weight:700;margin-top:4px;">Auto-confirmed after 10 days</div>'
+                  : '<div class="small" style="color:var(--green-text);font-weight:700;margin-top:4px;">Customer confirmed received</div>') +
+                renderReceiptBlock(o) +
+              '</article>';
+          }
+          return html;
+        }
+
+        function renderDealerDeclinedTab(list) {
+          var sorted = list.slice().sort(function (a, b) {
+            return (b.declinedAt || b.placedAt) - (a.declinedAt || a.placedAt);
+          });
+          var html = '<div class="section-head" style="margin-top:4px;"><h2 class="section-title">Declined orders</h2><span class="small muted num">' + sorted.length + ' declined</span></div>';
+          for (var i = 0; i < sorted.length; i++) {
+            var o = sorted[i];
+            var reasonLine = 'Reason: ' + escapeHtml(o.declineReason || 'Other') + (o.declineNote ? ' · ' + escapeHtml(o.declineNote) : '');
+            html +=
+              '<article class="order-card" style="padding:13px 15px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+                  '<div style="font-weight:800;">' + escapeHtml(o.customerName) + ' · ' + escapeHtml(o.dealerName) + '</div>' +
+                  '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
+                    '<span class="tag-closed">Declined</span>' +
+                    '<strong class="num">' + formatRM(o.total) + '</strong>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="small muted" style="margin-top:3px;">' + escapeHtml(o.productName) + '</div>' +
+                '<div class="info-row small"><strong>Address:</strong> ' + escapeHtml(o.address) + '</div>' +
+                '<div class="info-row small" style="color:var(--red-text);font-weight:700;">' + reasonLine + '</div>' +
+                renderReceiptBlock(o) +
+              '</article>';
+          }
+          return html;
+        }
+
+        function renderDealerChatsTab() {
+          var convos = getConversationList();
+          if (convos.length === 0) {
+            return '<div class="card small muted">No customer messages yet. Customers can tap Message on any dealer card.</div>';
+          }
+          var html = '';
+          for (var i = 0; i < convos.length; i++) {
+            var c = convos[i];
+            var d = getDealerById(c.dealerId);
+            if (!d) continue;
+            var lastMsg = c.messages[c.messages.length - 1];
+            var unread = Number(c.unreadByDealer || 0);
+            html +=
+              '<button type="button" class="chat-list-item" data-action="dealer-open-chat" data-dealer-id="' + d.id + '">' +
+                '<div style="min-width:0;flex:1;">' +
+                  '<div style="font-weight:800;">' + escapeHtml(state.profile.name || 'Customer') + ' <span class="small muted">→ ' + escapeHtml(d.name) + '</span></div>' +
+                  '<div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(lastMsg.text) + '</div>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
+                  (unread > 0 ? '<span class="dot-count num">' + unread + '</span>' : '') +
+                  '<span class="small muted num">' + escapeHtml(formatTimeShort(lastMsg.ts)) + '</span>' +
+                '</div>' +
+              '</button>';
+          }
+          return html;
+        }
+
+        // ================= MODAL RENDERER =================
+
+        function renderModal() {
+          var root = document.getElementById('modalRoot');
+          if (!state.ratingModalOrderId) {
+            root.innerHTML = '';
+            return;
+          }
+          var order = null;
+          for (var i = 0; i < state.orders.length; i++) {
+            if (state.orders[i].id === state.ratingModalOrderId) {
+              order = state.orders[i];
+              break;
+            }
+          }
+          if (!order) {
+            state.ratingModalOrderId = null;
+            root.innerHTML = '';
+            return;
+          }
+
+          var starsHtml = '';
+          for (var s = 1; s <= 5; s++) {
+            var lit = s <= state.ratingModalStars;
+            starsHtml += '<button type="button" class="star-btn' + (lit ? ' lit' : '') + '" data-action="pick-star" data-star="' + s + '" aria-label="' + s + ' stars">' + (lit ? '★' : '☆') + '</button>';
+          }
+
+          root.innerHTML =
+            '<div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">' +
+              '<div class="modal-card">' +
+                '<h2 id="rateModalTitle" class="card-title">Rate ' + escapeHtml(order.dealerName) + '</h2>' +
+                '<p class="small muted" style="margin:0;">How was your delivery for ' + escapeHtml(order.productName) + '?</p>' +
+                '<div class="star-row">' + starsHtml + '</div>' +
+                '<div class="field">' +
+                  '<label for="ratingFeedbackInput">Feedback (optional)</label>' +
+                  '<textarea id="ratingFeedbackInput" class="textarea" placeholder="Share how fast or helpful the delivery was...">' + escapeHtml(state.ratingModalFeedback || '') + '</textarea>' +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+                  '<button type="button" class="btn btn-secondary" id="skipReviewBtn">Skip</button>' +
+                  '<button type="button" class="btn btn-primary" id="submitReviewBtn">Submit</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        // ================= MAIN RENDER & EVENT WIRING =================
+
+        function render() {
+          processAutoConfirms();
+          updateBadgesAndNav();
+
+          var root = document.getElementById('viewRoot');
+          if (state.role === 'customer') {
+            if (state.customerSubView === 'dealer') {
+              root.innerHTML = renderDealerPage();
+            } else if (state.customerSubView === 'order') {
+              root.innerHTML = renderOrderForm();
+            } else if (state.customerSubView === 'chat') {
+              root.innerHTML = renderChatThread(false);
+            } else if (state.customerSubView === 'mychats') {
+              root.innerHTML = renderMyChats();
+            } else if (state.customerTab === 'orders') {
+              root.innerHTML = renderCustomerOrders();
+            } else if (state.customerTab === 'me') {
+              root.innerHTML = renderCustomerMe();
+            } else {
+              root.innerHTML = renderCustomerHome();
+            }
+          } else {
+            root.innerHTML = renderDealerView();
+          }
+
+          renderModal();
+          scrollChatToBottom();
+        }
+
+        function scrollChatToBottom() {
+          var box = document.getElementById('chatMessagesBox');
+          if (box) {
+            box.scrollTop = box.scrollHeight;
+          }
+        }
+
+        function completeCustomerOrder(orderId, withReview) {
+          var order = null;
+          for (var i = 0; i < state.orders.length; i++) {
+            if (state.orders[i].id === orderId) {
+              order = state.orders[i];
+              break;
+            }
+          }
+          if (!order) return;
+
+          order.status = 'Received';
+          order.autoConfirmed = false;
+          order.receivedAt = Date.now();
+
+          if (withReview) {
+            var stars = Math.min(5, Math.max(1, Number(state.ratingModalStars) || 5));
+            var text = (state.ratingModalFeedback || '').trim();
+            order.rating = stars;
+            order.feedback = text;
+            if (!state.reviews[order.dealerId]) {
+              state.reviews[order.dealerId] = [];
+            }
+            state.reviews[order.dealerId].push({
+              id: 'rev_' + Date.now(),
+              author: (order.customerName || state.profile.name || 'Customer').trim(),
+              rating: stars,
+              text: text,
+              ts: Date.now()
+            });
+          }
+
+          state.ratingModalOrderId = null;
+          state.ratingModalStars = 5;
+          state.ratingModalFeedback = '';
+          saveState();
+          render();
+          showToast(withReview ? 'Order confirmed and review added!' : 'Order marked as received.');
+        }
+
+        function openChat(dealerId, isDealerSide, returnTo) {
+          state.activeChatDealerId = dealerId;
+          if (!state.chats[dealerId]) {
+            state.chats[dealerId] = {
+              dealerId: dealerId,
+              unreadByDealer: 0,
+              updatedAt: Date.now(),
+              messages: []
+            };
+          }
+          if (isDealerSide) {
+            state.chats[dealerId].unreadByDealer = 0;
+            state.dealerSubView = 'chat';
+          } else {
+            state.chatReturnTo = returnTo || state.customerSubView || null;
+            state.customerSubView = 'chat';
+          }
+          saveState();
+          render();
+          var inp = document.getElementById('chatMessageInput');
+          if (inp) inp.focus();
+        }
+
+        // Global Delegated Click Handler
+        document.addEventListener('click', function (e) {
+          var target = e.target.closest('button, [data-action]');
+          if (!target) return;
+
+          var id = target.id;
+          var action = target.getAttribute('data-action');
+
+          if (id === 'themeToggleBtn') {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveTheme(theme);
+            return;
+          }
+
+          if (id === 'brandHomeBtn') {
+            e.preventDefault();
+            state.role = 'customer';
+            state.customerTab = 'home';
+            state.customerSubView = null;
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'roleCustomerBtn') {
+            state.role = 'customer';
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'roleDealerBtn') {
+            state.role = 'dealer';
+            state.dealerSubView = null;
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'topChatsBtn') {
+            if (state.role === 'customer') {
+              state.chatReturnTo = state.customerSubView === 'mychats' ? null : state.customerSubView;
+              state.customerSubView = 'mychats';
+              saveState();
+              render();
+            } else {
+              state.dealerSubView = null;
+              state.dealerTab = 'chats';
+              saveState();
+              render();
+            }
+            return;
+          }
+
+          var ctab = target.getAttribute('data-ctab');
+          if (ctab) {
+            state.role = 'customer';
+            state.customerTab = ctab;
+            state.customerSubView = null;
+            saveState();
+            render();
+            return;
+          }
+
+          var dtab = target.getAttribute('data-dtab');
+          if (dtab) {
+            state.dealerTab = dtab;
+            state.dealerSubView = null;
+            if (dtab === 'declined') {
+              for (var sIdx = 0; sIdx < state.orders.length; sIdx++) {
+                if (state.orders[sIdx].status === 'Declined') {
+                  state.orders[sIdx].dealerSeenDeclined = true;
+                }
+              }
+            }
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'resetAreaBtn') {
+            state.selectedArea = 'All of Sabah';
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'goHomeFromOrdersBtn') {
+            state.customerTab = 'home';
+            state.customerSubView = null;
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'togglePastOrdersBtn') {
+            state.pastOrdersOpen = !state.pastOrdersOpen;
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'backFromDealerBtn' || id === 'backFromOrderBtn') {
+            state.customerSubView = null;
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'backFromMyChatsBtn') {
+            state.customerSubView = null;
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'backFromChatBtn') {
+            if (state.role === 'dealer') {
+              state.dealerSubView = null;
+            } else {
+              state.customerSubView = state.chatReturnTo === 'mychats' ? 'mychats' : null;
+              state.chatReturnTo = null;
+            }
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'toggleShopHoursBtn') {
+            state.shopHoursOpen = !state.shopHoursOpen;
+            saveState();
+            render();
+            return;
+          }
+
+          if (id === 'clearDemoBtn') {
+            state.clearConfirmVisible = true;
+            render();
+            return;
+          }
+
+          if (id === 'cancelClearBtn') {
+            state.clearConfirmVisible = false;
+            render();
+            return;
+          }
+
+          if (id === 'confirmClearBtn') {
+            state.orders = [];
+            state.expandedReceipts = {};
+            state.clearConfirmVisible = false;
+            state.decliningOrderId = null;
+            state.declineDraftReason = '';
+            state.declineDraftNote = '';
+            state.declineError = '';
+            if (state.dealerTab === 'declined') state.dealerTab = 'orders';
+            saveState();
+            render();
+            showToast('Demo orders cleared.');
+            return;
+          }
+
+          if (id === 'submitReviewBtn') {
+            var fbEl = document.getElementById('ratingFeedbackInput');
+            if (fbEl) state.ratingModalFeedback = fbEl.value;
+            completeCustomerOrder(state.ratingModalOrderId, true);
+            return;
+          }
+
+          if (id === 'skipReviewBtn') {
+            completeCustomerOrder(state.ratingModalOrderId, false);
+            return;
+          }
+
+          if (action === 'open-dealer') {
+            state.selectedDealerId = target.getAttribute('data-dealer-id');
+            state.customerSubView = 'dealer';
+            saveState();
+            render();
+            return;
+          }
+
+          if (action === 'order-dealer') {
+            state.selectedDealerId = target.getAttribute('data-dealer-id');
+            state.selectedProductId = state.selectedProductId || 'refill-14';
+            state.customerSubView = 'order';
+            saveState();
+            render();
+            return;
+          }
+
+          if (action === 'order-again') {
+            state.selectedDealerId = target.getAttribute('data-dealer-id');
+            state.selectedProductId = target.getAttribute('data-product-id') || 'refill-14';
+            state.customerSubView = 'order';
+            saveState();
+            render();
+            return;
+          }
+
+          if (action === 'order-another-dealer') {
+            state.customerTab = 'home';
+            state.customerSubView = null;
+            saveState();
+            render();
+            return;
+          }
+
+          if (action === 'customer-ack-decline') {
+            var ackId = target.getAttribute('data-order-id');
+            for (var aIdx = 0; aIdx < state.orders.length; aIdx++) {
+              if (state.orders[aIdx].id === ackId && state.orders[aIdx].status === 'Declined') {
+                state.orders[aIdx].declinedAck = true;
+                state.orders[aIdx].declinedAckAt = Date.now();
+                break;
+              }
+            }
+            saveState();
+            render();
+            showToast('Moved to Past orders.');
+            return;
+          }
+
+          if (action === 'select-product') {
+            state.selectedProductId = target.getAttribute('data-product-id');
+            saveState();
+            render();
+            return;
+          }
+
+          if (action === 'msg-dealer') {
+            openChat(target.getAttribute('data-dealer-id'), false, state.customerSubView);
+            return;
+          }
+
+          if (action === 'open-chat-from-list') {
+            openChat(target.getAttribute('data-dealer-id'), false, 'mychats');
+            return;
+          }
+
+          if (action === 'dealer-open-chat') {
+            openChat(target.getAttribute('data-dealer-id'), true, null);
+            return;
+          }
+
+          if (action === 'toggle-receipt') {
+            var oid = target.getAttribute('data-order-id');
+            state.expandedReceipts[oid] = !state.expandedReceipts[oid];
+            saveState();
+            render();
+            return;
+          }
+
+          if (action === 'customer-received') {
+            state.ratingModalOrderId = target.getAttribute('data-order-id');
+            state.ratingModalStars = 5;
+            state.ratingModalFeedback = '';
+            renderModal();
+            return;
+          }
+
+          if (action === 'pick-star') {
+            var fbInput = document.getElementById('ratingFeedbackInput');
+            if (fbInput) state.ratingModalFeedback = fbInput.value;
+            state.ratingModalStars = Number(target.getAttribute('data-star')) || 5;
+            renderModal();
+            return;
+          }
+
+          if (action === 'dealer-accept') {
+            var accId = target.getAttribute('data-order-id');
+            for (var i = 0; i < state.orders.length; i++) {
+              if (state.orders[i].id === accId && state.orders[i].status === 'Placed') {
+                state.orders[i].status = 'Accepted';
+                state.orders[i].acceptedAt = Date.now();
+                break;
+              }
+            }
+            if (state.decliningOrderId === accId) {
+              state.decliningOrderId = null;
+              state.declineError = '';
+            }
+            saveState();
+            render();
+            showToast('Order accepted.');
+            return;
+          }
+
+          if (action === 'dealer-open-decline') {
+            var decOpenId = target.getAttribute('data-order-id');
+            state.decliningOrderId = decOpenId;
+            state.declineDraftReason = '';
+            state.declineDraftNote = '';
+            state.declineError = '';
+            render();
+            return;
+          }
+
+          if (action === 'dealer-cancel-decline') {
+            state.decliningOrderId = null;
+            state.declineDraftReason = '';
+            state.declineDraftNote = '';
+            state.declineError = '';
+            render();
+            return;
+          }
+
+          if (action === 'dealer-confirm-decline') {
+            var decId = target.getAttribute('data-order-id');
+            var reasonEl = document.getElementById('declineReason_' + decId);
+            var noteEl = document.getElementById('declineNote_' + decId);
+            var reasonVal = reasonEl ? reasonEl.value : '';
+            var noteVal = noteEl ? noteEl.value.trim() : '';
+
+            state.declineDraftReason = reasonVal;
+            state.declineDraftNote = noteEl ? noteEl.value : '';
+
+            if (!reasonVal) {
+              state.declineError = 'Please choose a reason.';
+              render();
+              return;
+            }
+            if (reasonVal === 'Other' && !noteVal) {
+              state.declineError = 'Please write a short note for Other.';
+              render();
+              return;
+            }
+
+            for (var dIdx = 0; dIdx < state.orders.length; dIdx++) {
+              var ord = state.orders[dIdx];
+              if (ord.id === decId && (ord.status === 'Placed' || ord.status === 'Accepted')) {
+                ord.status = 'Declined';
+                ord.declineReason = reasonVal;
+                ord.declineNote = noteVal;
+                ord.declinedAt = Date.now();
+                ord.declinedAck = false;
+                ord.dealerSeenDeclined = false;
+                ord.driver = null;
+                break;
+              }
+            }
+
+            state.decliningOrderId = null;
+            state.declineDraftReason = '';
+            state.declineDraftNote = '';
+            state.declineError = '';
+            saveState();
+            render();
+            showToast('Order declined.');
+            return;
+          }
+
+          if (action === 'dealer-sendout') {
+            var sendId = target.getAttribute('data-order-id');
+            var sel = document.getElementById('driverSelect_' + sendId);
+            var drv = getDriverById(sel ? sel.value : 'ali') || DRIVERS[0];
+            for (var j = 0; j < state.orders.length; j++) {
+              if (state.orders[j].id === sendId && state.orders[j].status === 'Accepted') {
+                state.orders[j].status = 'Out for delivery';
+                state.orders[j].driver = { id: drv.id, name: drv.name, phone: drv.phone };
+                state.orders[j].outForDeliveryAt = Date.now();
+                break;
+              }
+            }
+            if (state.decliningOrderId === sendId) {
+              state.decliningOrderId = null;
+              state.declineError = '';
+            }
+            saveState();
+            render();
+            showToast('Assigned ' + drv.name + ' & sent out for delivery.');
+            return;
+          }
+
+          if (action === 'dealer-deliver') {
+            var delId = target.getAttribute('data-order-id');
+            for (var k = 0; k < state.orders.length; k++) {
+              if (state.orders[k].id === delId && state.orders[k].status === 'Out for delivery') {
+                state.orders[k].status = 'Delivered';
+                state.orders[k].deliveredAt = Date.now();
+                break;
+              }
+            }
+            saveState();
+            render();
+            showToast('Marked as delivered.');
+            return;
+          }
+
+          if (action === 'demo-skip-10') {
+            var skipId = target.getAttribute('data-order-id');
+            for (var m = 0; m < state.orders.length; m++) {
+              if (state.orders[m].id === skipId && state.orders[m].status === 'Delivered') {
+                // Backdate deliveredAt by 10 days + 1 second so auto-confirm triggers immediately
+                state.orders[m].deliveredAt = Date.now() - TEN_DAYS_MS - 1000;
+                break;
+              }
+            }
+            processAutoConfirms();
+            saveState();
+            render();
+            showToast('Simulated 10 days — order auto-confirmed as Received.');
+            return;
+          }
+        });
+
+        // Delegated Change Handler
+        document.addEventListener('change', function (e) {
+          var t = e.target;
+          if (!t) return;
+
+          if (t.id === 'gaugePeople') {
+            state.gauge.people = Number(t.value) || 4;
+            saveState();
+            render();
+            return;
+          }
+
+          if (t.id === 'gaugeRefill') {
+            state.gauge.lastRefill = t.value;
+            saveState();
+            render();
+            return;
+          }
+
+          if (t.id === 'areaFilterSelect') {
+            state.selectedArea = t.value;
+            saveState();
+            render();
+            return;
+          }
+
+          if (t.id === 'receivedMonthSelect') {
+            state.receivedMonthFilter = t.value;
+            saveState();
+            render();
+            return;
+          }
+
+          if (t.getAttribute('data-action') === 'dealer-hours-select') {
+            var did = t.getAttribute('data-dealer-id');
+            state.dealerHours[did] = t.value;
+            saveState();
+            render();
+            return;
+          }
+        });
+
+        // Delegated Input Handler (Search chats)
+        document.addEventListener('input', function (e) {
+          var t = e.target;
+          if (t && t.id === 'chatSearchInput') {
+            var pos = t.selectionStart;
+            state.chatSearch = t.value;
+            render();
+            var newInp = document.getElementById('chatSearchInput');
+            if (newInp) {
+              newInp.focus();
+              if (typeof pos === 'number') {
+                try { newInp.setSelectionRange(pos, pos); } catch (err) {}
+              }
+            }
+          }
+        });
+
+        // Delegated Form Submit Handler
+        document.addEventListener('submit', function (e) {
+          var form = e.target;
+          if (!form) return;
+
+          if (form.id === 'orderForm') {
+            e.preventDefault();
+            var nameVal = (document.getElementById('orderName').value || '').trim();
+            var phoneVal = (document.getElementById('orderPhone').value || '').trim();
+            var addrVal = (document.getElementById('orderAddress').value || '').trim();
+
+            var nameErr = document.getElementById('orderNameErr');
+            var addrErr = document.getElementById('orderAddressErr');
+            nameErr.classList.toggle('hidden', !!nameVal);
+            addrErr.classList.toggle('hidden', !!addrVal);
+
+            if (!nameVal || !addrVal) return;
+
+            var d = getDealerById(state.selectedDealerId);
+            var prod = getProductById(state.selectedProductId);
+            if (!d || !prod) return;
+
+            var now = Date.now();
+            var total = prod.price + d.fee + APP_FEE;
+
+            var order = {
+              id: 'ord_' + now + '_' + Math.floor(Math.random() * 1000),
+              receiptId: generateReceiptCode(),
+              dealerId: d.id,
+              dealerName: d.name,
+              productId: prod.id,
+              productName: prod.name,
+              itemPrice: prod.price,
+              deliveryFee: d.fee,
+              appFee: APP_FEE,
+              total: total,
+              customerName: nameVal,
+              customerPhone: phoneVal,
+              address: addrVal,
+              status: 'Placed',
+              driver: null,
+              placedAt: now,
+              acceptedAt: null,
+              outForDeliveryAt: null,
+              deliveredAt: null,
+              receivedAt: null,
+              autoConfirmed: false,
+              rating: null,
+              feedback: ''
+            };
+
+            state.orders.push(order);
+            state.customerSubView = null;
+            state.customerTab = 'orders';
+            saveState();
+            render();
+            showToast('Order ' + order.receiptId + ' placed!');
+            return;
+          }
+
+          if (form.id === 'meForm') {
+            e.preventDefault();
+            state.profile = {
+              name: (document.getElementById('meName').value || '').trim(),
+              phone: (document.getElementById('mePhone').value || '').trim(),
+              address: (document.getElementById('meAddress').value || '').trim(),
+              area: document.getElementById('meArea').value || 'Kota Kinabalu'
+            };
+            saveState();
+            render();
+            showToast('Details saved.');
+            return;
+          }
+
+          if (form.id === 'chatSendForm') {
+            e.preventDefault();
+            var inp = document.getElementById('chatMessageInput');
+            var text = (inp ? inp.value : '').trim();
+            if (!text || !state.activeChatDealerId) return;
+
+            var did = state.activeChatDealerId;
+            if (!state.chats[did]) {
+              state.chats[did] = { dealerId: did, unreadByDealer: 0, updatedAt: Date.now(), messages: [] };
+            }
+            var isDealer = state.role === 'dealer';
+            state.chats[did].messages.push({
+              id: 'msg_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+              sender: isDealer ? 'dealer' : 'customer',
+              text: text,
+              ts: Date.now()
+            });
+            state.chats[did].updatedAt = Date.now();
+            if (!isDealer) {
+              state.chats[did].unreadByDealer = (state.chats[did].unreadByDealer || 0) + 1;
+            } else {
+              state.chats[did].unreadByDealer = 0;
+            }
+            saveState();
+            render();
+            var nextInp = document.getElementById('chatMessageInput');
+            if (nextInp) nextInp.focus();
+            return;
+          }
+        });
+
+        // Attach logo offline fallback
+        var logoImg = document.getElementById('brandLogoImg');
+        if (logoImg && LOGO_FALLBACK_DATA_URI) {
+          logoImg.addEventListener('error', function () {
+            if (logoImg.getAttribute('data-fb') !== '1') {
+              logoImg.setAttribute('data-fb', '1');
+              logoImg.src = LOGO_FALLBACK_DATA_URI;
+            }
+          });
+        }
+
+        applyTheme();
+        render();
+      })();
+    </script>
+  </body>
+</html>
